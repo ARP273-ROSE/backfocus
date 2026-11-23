@@ -364,7 +364,7 @@ test(f"search 12K parts in {t1-t0:.3f}s", t1-t0 < 1.0, f"took {t1-t0:.3f}s")
 # === 15. Help text check ===
 print("=== 15. Help text check ===")
 # The help text references "3,000+" but DB is now 12,000+
-help_section = src[src.index("def open_help"):src.index("class CatalogWindow")]
+help_section = src[src.index("def _build_help_html"):src.index("class CatalogWindow")]
 if "3,000+" in help_section or "3 000" in help_section:
     warn("Help text still references '3,000+' products but DB has 12,000+")
 if "12,000" in help_section or "12 000" in help_section:
