@@ -219,7 +219,9 @@ TR = {
     "update_restarting": {"en": "Restarting…", "fr": "Redémarrage…"},
     "update_error":      {"en": "Update failed: {err}", "fr": "Échec de la mise à jour : {err}"},
     "update_up_to_date": {"en": "You are up to date (v{version}).", "fr": "Vous êtes à jour (v{version})."},
-    "update_no_connection":{"en": "Could not reach GitHub.\nCheck your internet connection.", "fr": "Impossible de joindre GitHub.\nVérifiez votre connexion internet."},
+    "update_no_connection":{"en": "Could not check for updates: GitHub could not be reached.\nCheck your internet connection, or open the download page.",
+                            "fr": "Impossible de vérifier les mises à jour : GitHub n'a pas répondu.\nVérifiez votre connexion internet, ou ouvrez la page de téléchargement."},
+    "update_open_page":  {"en": "Open the download page", "fr": "Ouvrir la page de téléchargement"},
     "crash_detected":    {"en": "Crash Detected", "fr": "Crash détecté"},
     "crash_report_msg":  {"en": "The application crashed during the last session.\n\nWould you like to send an anonymous bug report?",
                           "fr": "L'application a planté lors de la dernière session.\n\nVoulez-vous envoyer un rapport de bug anonyme ?"},
@@ -435,6 +437,7 @@ _UPDATE_FILE_WHITELIST = {
     "backfocus.py", "fits_analyzer.py", "reference_data.py", "gen_refdb.py",
     "test_audit.py", "launch.bat", "launch.sh", "requirements.txt",
     "README.md", ".gitattributes", ".gitignore", "shortcut_helper.py",
+    "racines_tls.crt",
 }
 _UPDATE_DIR_WHITELIST = {"manual"}
 
@@ -448,13 +451,60 @@ def _parse_version(tag):
             parts.append(0)
     return tuple(parts)
 
+# Public roots (Mozilla list, certifi, MPL-2.0), used only when the system store
+# refuses a valid certificate. To be renewed with each release.
+RACINES_TLS = _resource_path("racines_tls.crt")
+
+def _sans_perimes(ctx):
+    """Same context without the expired certificates of the system store.
+
+    OpenSSL takes the first issuer it finds: an old cross-signed root left in
+    the Windows "CA" store (ISRG Root X2, expired 2025-09-15) had a valid chain
+    refused, and the application believed it was up to date.
+    """
+    import ssl, time
+    now = time.time()
+    good, expired = [], 0
+    for info, der in zip(ctx.get_ca_certs(), ctx.get_ca_certs(binary_form=True)):
+        try:
+            old = ssl.cert_time_to_seconds(info["notAfter"]) < now
+        except (KeyError, ValueError):
+            old = False
+        if old:
+            expired += 1
+        else:
+            good.append(der)
+    if not expired or not good:
+        return ctx
+    return ssl.create_default_context(cadata=b"".join(good))
+
+
+def _ouvrir_url(request, timeout):
+    """urlopen with the system store, then, only if the certificate is refused,
+    with the public roots shipped with the application. Always verified."""
+    import ssl
+    import urllib.error
+    import urllib.request
+    try:
+        ctx = _sans_perimes(ssl.create_default_context())
+        return urllib.request.urlopen(request, timeout=timeout, context=ctx)
+    except urllib.error.URLError as e:
+        if not isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
+            raise
+        if not os.path.isfile(RACINES_TLS):
+            raise
+        backup = ssl.create_default_context(cafile=RACINES_TLS)
+        return urllib.request.urlopen(request, timeout=timeout, context=backup)
+
+
 def _check_for_update():
+    """dict (newer version), "up_to_date", or None when the check was impossible."""
     try:
         import urllib.request, json as _json
         url = f"https://api.github.com/repos/{_UPDATE_REPO}/releases/latest"
         req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
                                                    "User-Agent": "BackfocusCalculator"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with _ouvrir_url(req, 10) as resp:
             data = _json.loads(resp.read().decode())
         tag = data.get("tag_name", "")
         if not tag:
@@ -480,7 +530,7 @@ def _download_and_apply_update(zipball_url):
     tmp_dir = tempfile.mkdtemp(prefix="backfocus_extract_")
     try:
         req = urllib.request.Request(zipball_url, headers={"User-Agent": "BackfocusCalculator"})
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with _ouvrir_url(req, 60) as resp:
             with open(tmp_zip, "wb") as f:
                 total = 0
                 while True:
@@ -3280,8 +3330,15 @@ class App(QMainWindow):
                 QMessageBox.information(self, self.t("help_menu"),
                                         self.t("update_up_to_date", version=VERSION))
             else:
-                QMessageBox.warning(self, self.t("help_menu"),
-                                    self.t("update_no_connection"))
+                import webbrowser
+                # the check itself failed: never reported as "up to date"
+                box = QMessageBox(QMessageBox.Icon.Warning, self.t("help_menu"),
+                                  self.t("update_no_connection"), parent=self)
+                page = box.addButton(self.t("update_open_page"), QMessageBox.ButtonRole.AcceptRole)
+                box.addButton(QMessageBox.StandardButton.Close)
+                box.exec()
+                if box.clickedButton() is page:
+                    webbrowser.open(f"https://github.com/{_UPDATE_REPO}/releases/latest")
 
     def _show_update_dialog(self, info):
         dlg = QDialog(self); dlg.setWindowTitle(self.t("update_title"))

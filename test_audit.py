@@ -384,6 +384,7 @@ required_menu_keys = [
     "update_changelog", "update_download", "update_skip",
     "update_downloading", "update_installing", "update_restarting",
     "update_error", "update_up_to_date", "update_no_connection",
+    "update_open_page",
 ]
 missing_keys = [k for k in required_menu_keys if k not in TR]
 test("all menu TR keys exist", len(missing_keys) == 0, f"missing: {missing_keys}")
