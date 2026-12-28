@@ -31,7 +31,7 @@ from PyQt6.QtGui import (
 
 import json, os, copy, itertools, math, random, bisect, threading, queue
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 
 # ═══════════════════════════════════════════════════════════════════
 #  TRANSLATIONS
