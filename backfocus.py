@@ -1977,7 +1977,6 @@ class App(QMainWindow):
             self.clist.setCurrentRow(len(self.data["configurations"]) - 1)
             self._on_cfg_select(); dlg.accept()
         ok_btn.clicked.connect(ok); cancel_btn.clicked.connect(dlg.reject)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     def _del_config(self):
@@ -2026,7 +2025,6 @@ class App(QMainWindow):
             self.clist.setCurrentRow(i); self._on_cfg_select()
             dlg.accept()
         ok_btn.clicked.connect(ok); cancel_btn.clicked.connect(dlg.reject)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     def _save_cfg(self):
@@ -2221,7 +2219,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(save_btn); bf.addWidget(cancel_btn)
         gl.addLayout(bf, r, 0, 1, 3)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     def _stack_rm(self):
@@ -2391,7 +2388,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(ins_btn); bf.addWidget(cancel_btn)
         vl.addLayout(bf)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     # ── pick part / conflict / ghost ──
@@ -2493,7 +2489,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(ins_btn); bf.addWidget(cancel_btn)
         vl.addLayout(bf)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     def _conflict_ok(self, part):
@@ -2560,7 +2555,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(ok_btn); bf.addWidget(ins_btn); bf.addWidget(cancel_btn)
         vl.addLayout(bf)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
         return dlg.result_val
 
@@ -2635,7 +2629,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(cancel_btn)
         vl.addLayout(bf)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
         return dlg.result_val
 
@@ -2827,7 +2820,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(save_btn); bf.addWidget(cancel_btn)
         gl.addLayout(bf, r, 0, 1, 3)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     # ── calc ──
@@ -2947,7 +2939,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(ins_btn); bf.addWidget(cancel_btn)
         vl.addLayout(bf)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     # ── auto-complete ──
@@ -3079,7 +3070,6 @@ class App(QMainWindow):
         cancel_btn = QPushButton(self.t("cancel")); cancel_btn.clicked.connect(dlg.reject)
         bf.addWidget(ins_btn); bf.addWidget(cancel_btn)
         vl.addLayout(bf)
-        dlg.setStyleSheet(f"background: {C['bg_mid']};")
         _center_dlg(dlg, self); dlg.exec()
 
     # ── export / import ──
